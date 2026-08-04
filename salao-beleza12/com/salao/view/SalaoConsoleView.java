@@ -6,11 +6,7 @@ import com.salao.nullobject.IProfissional;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Camada de apresentação (View): concentra toda a formatação/impressão em
- * console, para que Main/Controller não precisem conhecer detalhes de
- * exibição.
- */
+
 public class SalaoConsoleView {
 
     public void exibirTitulo(String titulo) {

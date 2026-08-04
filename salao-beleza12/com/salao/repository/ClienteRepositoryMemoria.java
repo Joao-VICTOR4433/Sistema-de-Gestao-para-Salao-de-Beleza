@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
-/** Implementação em memória (lista) do ClienteRepository. */
 public class ClienteRepositoryMemoria implements ClienteRepository {
 
     private final List<Cliente> clientes = new ArrayList<>();

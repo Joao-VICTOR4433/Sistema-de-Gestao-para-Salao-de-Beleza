@@ -5,11 +5,7 @@ import com.salao.composite.ComponenteServico;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/**
- * Representa o agendamento de um serviço (ou pacote de serviços, graças ao
- * padrão Composite) para um cliente, com um profissional específico, em
- * uma data e horário.
- */
+
 public class Agendamento {
 
     private static final DateTimeFormatter FORMATADOR =

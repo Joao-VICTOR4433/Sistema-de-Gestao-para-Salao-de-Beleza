@@ -4,12 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * PADRÃO DE PROJETO: COMPOSITE (nó composto)
- * -------------------------------------------
- * Agrupa vários ComponenteServico (serviços simples ou até outros
- * pacotes) e expõe preço/duração como a soma dos itens que o compõem.
- */
+
 public class PacoteServico implements ComponenteServico {
 
     private final String nome;

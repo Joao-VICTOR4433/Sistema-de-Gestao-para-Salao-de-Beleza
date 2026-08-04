@@ -2,10 +2,7 @@ package com.salao.model;
 
 import com.salao.composite.ComponenteServico;
 
-/**
- * Representa um serviço individual oferecido pelo salão (corte, manicure,
- * coloração etc.). É a "folha" do padrão Composite (ver ComponenteServico).
- */
+
 public class Servico implements ComponenteServico {
 
     private static int contadorId = 1;

@@ -16,18 +16,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * PADRÕES DE PROJETO: FACADE + SINGLETON
- * ------------------------------------------
- * SalaoFacade é o ponto único de acesso ao "núcleo" do sistema. Ele:
- *  - (Facade) esconde a complexidade de coordenar as camadas de
- *    repository e service (6 repositórios + 6 serviços) atrás de uma
- *    API simples, usada por controllers e pela view;
- *  - (Singleton) garante que exista apenas UMA instância desses dados
- *    em memória durante a execução da aplicação.
- * O construtor é privado; a única forma de obter a instância é através
- * do método estático getInstance().
- */
+
 public class SalaoFacade {
 
     private static SalaoFacade instance;
@@ -51,7 +40,6 @@ public class SalaoFacade {
         this.pagamentoService = new PagamentoService(RepositorioFactory.criarPagamentoRepository(persistencia));
         this.relatorioService = new RelatorioService(pagamentoService);
 
-        // Por padrão, todo agendamento gera notificação por e-mail ao cliente.
         agendamentoService.registrarObservador(NotificadorFactory.criarNotificador(TipoNotificacao.EMAIL));
     }
 
@@ -62,7 +50,6 @@ public class SalaoFacade {
         return instance;
     }
 
-    // -- Cadastros --------------------------------------------------
 
     public Cliente cadastrarCliente(String nome, String telefone, String email) {
         return clienteService.cadastrarCliente(nome, telefone, email);
@@ -84,7 +71,6 @@ public class SalaoFacade {
         return produtoService.cadastrarProduto(nome, quantidadeEstoque, precoUnitario);
     }
 
-    // -- Agendamentos -------------------------------------------------
 
     public Agendamento agendarHorario(Cliente cliente, Profissional profissional,
                                        ComponenteServico servico, LocalDateTime dataHora)
@@ -104,19 +90,16 @@ public class SalaoFacade {
         agendamentoService.registrarObservador(observador);
     }
 
-    // -- Pagamentos ---------------------------------------------------
 
     public Pagamento registrarPagamento(Agendamento agendamento, com.salao.strategy.FormaPagamentoStrategy forma) {
         return pagamentoService.registrarPagamento(agendamento, forma);
     }
 
-    // -- Estoque --------------------------------------------------------
 
     public void venderProduto(Produto produto, int quantidade) throws EstoqueInsuficienteException {
         produtoService.venderProduto(produto, quantidade);
     }
 
-    // -- Histórico e relatórios ------------------------------------------
 
     public List<Agendamento> historicoDoCliente(Cliente cliente) {
         return agendamentoService.historicoDoCliente(cliente);
@@ -136,5 +119,17 @@ public class SalaoFacade {
 
     public List<Profissional> getProfissionais() {
         return profissionalService.listarTodos();
+    }
+
+    public List<Servico> getServicos() {
+        return servicoService.listarTodos();
+    }
+
+    public List<Produto> getProdutos() {
+        return produtoService.listarTodos();
+    }
+
+    public List<Agendamento> getAgendamentos() {
+        return agendamentoService.listarTodos();
     }
 }

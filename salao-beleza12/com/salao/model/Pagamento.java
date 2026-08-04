@@ -4,11 +4,7 @@ import com.salao.strategy.FormaPagamentoStrategy;
 
 import java.time.LocalDateTime;
 
-/**
- * Representa o pagamento de um agendamento.
- * É o "contexto" do padrão Strategy: delega o cálculo do valor final
- * à estratégia de forma de pagamento que foi escolhida pelo cliente.
- */
+
 public class Pagamento {
 
     private static int contadorId = 1;

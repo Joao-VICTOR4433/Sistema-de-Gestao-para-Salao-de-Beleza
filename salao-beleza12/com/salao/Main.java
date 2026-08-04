@@ -2,35 +2,43 @@ package com.salao;
 
 import com.salao.adapter.SistemaSmsLegado;
 import com.salao.adapter.SmsLegadoAdapter;
-import com.salao.composite.PacoteServico;
-import com.salao.controller.*;
+import com.salao.controller.AgendamentoController;
+import com.salao.controller.ClienteController;
+import com.salao.controller.PagamentoController;
+import com.salao.controller.ProdutoController;
+import com.salao.controller.ProfissionalController;
+import com.salao.controller.RelatorioController;
+import com.salao.controller.ServicoController;
 import com.salao.exception.ConflitoAgendamentoException;
 import com.salao.exception.EstoqueInsuficienteException;
-import com.salao.model.*;
-import com.salao.nullobject.IProfissional;
-import com.salao.strategy.*;
+import com.salao.model.Agendamento;
+import com.salao.model.Cliente;
+import com.salao.model.Produto;
+import com.salao.model.Profissional;
+import com.salao.model.Servico;
+import com.salao.model.StatusAgendamento;
+import com.salao.strategy.FormaPagamentoStrategy;
+import com.salao.strategy.PagamentoCartaoCreditoStrategy;
+import com.salao.strategy.PagamentoCartaoDebitoStrategy;
+import com.salao.strategy.PagamentoDinheiroStrategy;
+import com.salao.strategy.PagamentoPixStrategy;
 import com.salao.view.SalaoConsoleView;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Map;
+import java.util.Scanner;
 
-/**
- * Classe de demonstração do Sistema de Gestão para Salão de Beleza.
- * Orquestra Controllers + View (a View nunca acessa Facade/Service
- * diretamente) e exercita todos os padrões de projeto aplicados:
- *   GoF criacionais: Singleton (SalaoFacade), Factory Method
- *      (NotificadorFactory, RepositorioFactory)
- *   GoF comportamentais: Strategy (formas de pagamento), Observer
- *      (notificações de agendamento), Null Object (busca de profissional)
- *   GoF estruturais: Facade (SalaoFacade), Adapter (SmsLegadoAdapter),
- *      Composite (PacoteServico)
- */
 public class Main {
 
-    public static void main(String[] args) {
+    private static final DateTimeFormatter FORMATTER = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
+    public static void main(String[] args) {
         SalaoConsoleView view = new SalaoConsoleView();
+        Scanner scanner = new Scanner(System.in);
+
         ClienteController clienteController = new ClienteController();
         ProfissionalController profissionalController = new ProfissionalController();
         ServicoController servicoController = new ServicoController();
@@ -39,156 +47,390 @@ public class Main {
         PagamentoController pagamentoController = new PagamentoController();
         RelatorioController relatorioController = new RelatorioController();
 
-        view.exibirTitulo("SISTEMA DE GESTÃO PARA SALÃO DE BELEZA");
-
-        // -------------------------------------------------------
-        // 1. Cadastros básicos
-        // -------------------------------------------------------
-        view.exibirSecao("Cadastrando clientes, profissionais, serviços e produtos...");
-
-        Cliente maria = clienteController.cadastrar("Maria Silva", "(83) 99999-0001", "maria@email.com");
-        Cliente joana = clienteController.cadastrar("Joana Souza", "(83) 99999-0002", "joana@email.com");
-
-        Profissional ana = profissionalController.cadastrar("Ana Paula", "Cabeleireira");
-        Profissional carla = profissionalController.cadastrar("Carla Dias", "Manicure");
-
-        Servico corte = servicoController.cadastrar("Corte de Cabelo", 80.00, 60);
-        Servico manicure = servicoController.cadastrar("Manicure Completa", 45.00, 40);
-        Servico coloracao = servicoController.cadastrar("Coloração", 150.00, 120);
-
-        Produto shampoo = produtoController.cadastrar("Shampoo Profissional 1L", 10, 55.00);
-
-        view.exibir(maria);
-        view.exibir(joana);
-        view.exibir(ana);
-        view.exibir(carla);
-        view.exibir(corte);
-        view.exibir(manicure);
-        view.exibir(coloracao);
-        view.exibir(shampoo);
-
-        // -------------------------------------------------------
-        // 2. Composite: pacote de serviços "Dia da Noiva"
-        // -------------------------------------------------------
-        view.exibirSecao("Padrão Composite: montando o pacote 'Dia da Noiva'...");
-        PacoteServico diaDaNoiva = new PacoteServico("Dia da Noiva");
-        diaDaNoiva.adicionar(corte);
-        diaDaNoiva.adicionar(manicure);
-        diaDaNoiva.adicionar(coloracao);
-        view.exibir(diaDaNoiva);
-
-        // -------------------------------------------------------
-        // 3. Null Object: buscando um profissional que não existe
-        // -------------------------------------------------------
-        view.exibirSecao("Padrão Null Object: buscando profissional com id inexistente...");
-        IProfissional naoEncontrado = profissionalController.buscarPorId(9999);
-        view.exibirProfissionalNaoEncontrado(naoEncontrado);
-
-        // -------------------------------------------------------
-        // 4. Observer + Adapter: registrando notificadores extras
-        // -------------------------------------------------------
-        view.exibirSecao("Padrões Observer + Adapter: registrando SMS via API legada...");
         agendamentoController.registrarNotificador(new SmsLegadoAdapter(new SistemaSmsLegado()));
 
-        // -------------------------------------------------------
-        // 5. Agendamentos
-        // -------------------------------------------------------
-        view.exibirSecao("Realizando agendamentos...");
+        boolean executando = true;
 
-        LocalDateTime hoje14h = LocalDateTime.now().withHour(14).withMinute(0).withSecond(0).withNano(0);
-        LocalDateTime hoje15h = LocalDateTime.now().withHour(15).withMinute(0).withSecond(0).withNano(0);
+        while (executando) {
+            view.exibirTitulo("SISTEMA DE GESTÃO PARA SALÃO DE BELEZA");
+            System.out.println("1 - Cadastrar cliente");
+            System.out.println("2 - Cadastrar profissional");
+            System.out.println("3 - Cadastrar serviço");
+            System.out.println("4 - Cadastrar produto");
+            System.out.println("5 - Agendar atendimento");
+            System.out.println("6 - Listar dados");
+            System.out.println("7 - Vender produto");
+            System.out.println("8 - Registrar pagamento");
+            System.out.println("9 - Relatório financeiro");
+            System.out.println("0 - Sair");
+            System.out.print("Escolha uma opção: ");
 
-        Agendamento agendamentoMaria = null;
+            String entrada = scanner.nextLine();
+            int opcao;
+
+            try {
+                opcao = Integer.parseInt(entrada);
+            } catch (NumberFormatException e) {
+                view.exibirErro("Entrada inválida", "Digite um número válido.");
+                pausar(scanner);
+                continue;
+            }
+
+            switch (opcao) {
+                case 1:
+                    cadastrarCliente(scanner, view, clienteController);
+                    break;
+                case 2:
+                    cadastrarProfissional(scanner, view, profissionalController);
+                    break;
+                case 3:
+                    cadastrarServico(scanner, view, servicoController);
+                    break;
+                case 4:
+                    cadastrarProduto(scanner, view, produtoController);
+                    break;
+                case 5:
+                    agendarAtendimento(scanner, view, agendamentoController, clienteController, profissionalController, servicoController);
+                    break;
+                case 6:
+                    listarDados(view, clienteController, profissionalController, servicoController, produtoController);
+                    pausar(scanner);
+                    break;
+                case 7:
+                    venderProduto(scanner, view, produtoController);
+                    break;
+                case 8:
+                    registrarPagamento(scanner, view, agendamentoController, pagamentoController);
+                    break;
+                case 9:
+                    relatorioFinanceiro(view, relatorioController, agendamentoController);
+                    pausar(scanner);
+                    break;
+                case 0:
+                    executando = false;
+                    view.exibir("Sistema encerrado.");
+                    break;
+                default:
+                    view.exibirErro("Opção inválida", "Escolha uma opção do menu.");
+                    pausar(scanner);
+            }
+        }
+
+        scanner.close();
+    }
+
+    private static void cadastrarCliente(Scanner scanner, SalaoConsoleView view, ClienteController clienteController) {
+        String nome = lerTexto(scanner, "Nome do cliente: ");
+        String telefone = lerTexto(scanner, "Telefone: ");
+        String email = lerTexto(scanner, "Email: ");
+
+        Cliente cliente = clienteController.cadastrar(nome, telefone, email);
+        view.exibir("Cliente cadastrado com sucesso: " + cliente);
+        pausar(scanner);
+    }
+
+    private static void cadastrarProfissional(Scanner scanner, SalaoConsoleView view, ProfissionalController profissionalController) {
+        String nome = lerTexto(scanner, "Nome do profissional: ");
+        String especialidade = lerTexto(scanner, "Especialidade: ");
+
+        Profissional profissional = profissionalController.cadastrar(nome, especialidade);
+        view.exibir("Profissional cadastrado com sucesso: " + profissional);
+        pausar(scanner);
+    }
+
+    private static void cadastrarServico(Scanner scanner, SalaoConsoleView view, ServicoController servicoController) {
+        String nome = lerTexto(scanner, "Nome do serviço: ");
+        double preco = lerDouble(scanner, "Preço: ");
+        int duracao = lerInteiro(scanner, "Duração em minutos: ");
+
+        Servico servico = servicoController.cadastrar(nome, preco, duracao);
+        view.exibir("Serviço cadastrado com sucesso: " + servico);
+        pausar(scanner);
+    }
+
+    private static void cadastrarProduto(Scanner scanner, SalaoConsoleView view, ProdutoController produtoController) {
+        String nome = lerTexto(scanner, "Nome do produto: ");
+        int quantidade = lerInteiro(scanner, "Quantidade em estoque: ");
+        double preco = lerDouble(scanner, "Preço unitário: ");
+
+        Produto produto = produtoController.cadastrar(nome, quantidade, preco);
+        view.exibir("Produto cadastrado com sucesso: " + produto);
+        pausar(scanner);
+    }
+
+    private static void agendarAtendimento(Scanner scanner, SalaoConsoleView view,
+                                          AgendamentoController agendamentoController,
+                                          ClienteController clienteController,
+                                          ProfissionalController profissionalController,
+                                          ServicoController servicoController) {
+        List<Cliente> clientes = clienteController.listarTodos();
+        List<Profissional> profissionais = profissionalController.listarTodos();
+        List<Servico> servicos = servicoController.listarTodos();
+
+        if (clientes.isEmpty() || profissionais.isEmpty() || servicos.isEmpty()) {
+            view.exibirErro("Cadastro incompleto", "Cadastre pelo menos um cliente, um profissional e um serviço.");
+            pausar(scanner);
+            return;
+        }
+
+        Cliente cliente = selecionarCliente(scanner, view, clientes);
+        Profissional profissional = selecionarProfissional(scanner, view, profissionais);
+        Servico servico = selecionarServico(scanner, view, servicos);
+        LocalDateTime dataHora = lerDataHora(scanner);
+
         try {
-            agendamentoMaria = agendamentoController.agendar(maria, ana, corte, hoje14h);
-            view.exibir("Agendado: " + agendamentoMaria);
+            Agendamento agendamento = agendamentoController.agendar(cliente, profissional, servico, dataHora);
+            view.exibir("Agendamento realizado com sucesso: " + agendamento);
         } catch (ConflitoAgendamentoException e) {
             view.exibirErro("Erro ao agendar", e.getMessage());
         }
 
-        Agendamento agendamentoJoana = null;
+        pausar(scanner);
+    }
+
+    private static void listarDados(SalaoConsoleView view,
+                                   ClienteController clienteController,
+                                   ProfissionalController profissionalController,
+                                   ServicoController servicoController,
+                                   ProdutoController produtoController) {
+        view.exibirSecao("Clientes cadastrados");
+        List<Cliente> clientes = clienteController.listarTodos();
+        if (clientes.isEmpty()) {
+            view.exibir("Nenhum cliente cadastrado.");
+        } else {
+            for (Cliente cliente : clientes) {
+                view.exibir(cliente);
+            }
+        }
+
+        view.exibirSecao("Profissionais cadastrados");
+        List<Profissional> profissionais = profissionalController.listarTodos();
+        if (profissionais.isEmpty()) {
+            view.exibir("Nenhum profissional cadastrado.");
+        } else {
+            for (Profissional profissional : profissionais) {
+                view.exibir(profissional);
+            }
+        }
+
+        view.exibirSecao("Serviços cadastrados");
+        List<Servico> servicos = servicoController.listarTodos();
+        if (servicos.isEmpty()) {
+            view.exibir("Nenhum serviço cadastrado.");
+        } else {
+            for (Servico servico : servicos) {
+                view.exibir(servico);
+            }
+        }
+
+        view.exibirSecao("Produtos cadastrados");
+        List<Produto> produtos = produtoController.listarTodos();
+        if (produtos.isEmpty()) {
+            view.exibir("Nenhum produto cadastrado.");
+        } else {
+            for (Produto produto : produtos) {
+                view.exibir(produto);
+            }
+        }
+    }
+
+    private static void venderProduto(Scanner scanner, SalaoConsoleView view, ProdutoController produtoController) {
+        List<Produto> produtos = produtoController.listarTodos();
+        if (produtos.isEmpty()) {
+            view.exibirErro("Estoque vazio", "Cadastre um produto antes de vender.");
+            pausar(scanner);
+            return;
+        }
+
+        Produto produto = selecionarProduto(scanner, view, produtos);
+        int quantidade = lerInteiro(scanner, "Quantidade a vender: ");
+
         try {
-            agendamentoJoana = agendamentoController.agendar(joana, carla, manicure, hoje14h);
-            view.exibir("Agendado: " + agendamentoJoana);
-        } catch (ConflitoAgendamentoException e) {
-            view.exibirErro("Erro ao agendar", e.getMessage());
-        }
-
-        view.exibirSecao("Tentando agendar horário conflitante de propósito...");
-        try {
-            agendamentoController.agendar(joana, ana, coloracao, hoje14h.plusMinutes(30));
-            view.exibir("Isso não deveria ser exibido!");
-        } catch (ConflitoAgendamentoException e) {
-            view.exibir("Conflito detectado com sucesso: " + e.getMessage());
-        }
-
-        Agendamento segundoAgendamentoMaria = null;
-        try {
-            segundoAgendamentoMaria = agendamentoController.agendar(maria, ana, coloracao, hoje15h);
-            view.exibir("Agendado: " + segundoAgendamentoMaria);
-        } catch (ConflitoAgendamentoException e) {
-            view.exibirErro("Erro ao agendar", e.getMessage());
-        }
-
-        // -------------------------------------------------------
-        // 6. Pagamentos usando diferentes estratégias (Strategy)
-        // -------------------------------------------------------
-        view.exibirSecao("Concluindo atendimentos e registrando pagamentos...");
-
-        if (agendamentoMaria != null) {
-            agendamentoController.concluir(agendamentoMaria);
-            Pagamento pagamentoMaria = pagamentoController.registrar(agendamentoMaria, new PagamentoDinheiroStrategy());
-            view.exibir(pagamentoMaria);
-        }
-
-        if (agendamentoJoana != null) {
-            agendamentoController.concluir(agendamentoJoana);
-            Pagamento pagamentoJoana = pagamentoController.registrar(agendamentoJoana, new PagamentoPixStrategy());
-            view.exibir(pagamentoJoana);
-        }
-
-        if (segundoAgendamentoMaria != null) {
-            agendamentoController.concluir(segundoAgendamentoMaria);
-            FormaPagamentoStrategy credito3x = new PagamentoCartaoCreditoStrategy(3);
-            Pagamento pagamentoColoracao = pagamentoController.registrar(segundoAgendamentoMaria, credito3x);
-            view.exibir(pagamentoColoracao);
-        }
-
-        FormaPagamentoStrategy debito = new PagamentoCartaoDebitoStrategy();
-        view.exibir("\nSimulação de valor no débito para um serviço de R$100,00: R$"
-                + debito.calcularValorFinal(100.00) + " (" + debito.getDescricao() + ")");
-
-        // -------------------------------------------------------
-        // 7. Controle de estoque
-        // -------------------------------------------------------
-        view.exibirSecao("Controlando estoque de produtos...");
-        try {
-            produtoController.vender(shampoo, 3);
-            view.exibir("Venda realizada. " + shampoo);
-
-            produtoController.vender(shampoo, 20); // Deve falhar.
+            produtoController.vender(produto, quantidade);
+            view.exibir("Venda realizada com sucesso: " + produto);
         } catch (EstoqueInsuficienteException e) {
             view.exibirErro("Erro na venda", e.getMessage());
         }
 
-        // -------------------------------------------------------
-        // 8. Histórico do cliente
-        // -------------------------------------------------------
-        view.exibirSecao("Histórico de atendimentos de Maria Silva:");
-        List<Agendamento> historicoMaria = agendamentoController.historicoDoCliente(maria);
-        view.exibirHistorico(historicoMaria);
+        pausar(scanner);
+    }
 
-        // -------------------------------------------------------
-        // 9. Relatórios
-        // -------------------------------------------------------
-        view.exibirSecao("Relatório financeiro e de agendamentos:");
+    private static void registrarPagamento(Scanner scanner, SalaoConsoleView view,
+                                         AgendamentoController agendamentoController,
+                                         PagamentoController pagamentoController) {
+        List<Agendamento> agendamentos = agendamentoController.listarTodos();
+        if (agendamentos.isEmpty()) {
+            view.exibirErro("Sem agendamentos", "Cadastre um agendamento antes de registrar pagamento.");
+            pausar(scanner);
+            return;
+        }
+
+        Agendamento agendamento = selecionarAgendamento(scanner, view, agendamentos);
+        FormaPagamentoStrategy forma = selecionarFormaPagamento(scanner);
+
+        view.exibir("Pagamento registrado: " + pagamentoController.registrar(agendamento, forma));
+        pausar(scanner);
+    }
+
+    private static void relatorioFinanceiro(SalaoConsoleView view, RelatorioController relatorioController, AgendamentoController agendamentoController) {
         view.exibirFaturamento(relatorioController.faturamentoTotal());
 
         Map<StatusAgendamento, Long> porStatus = agendamentoController.agendamentosPorStatus();
         view.exibirPorStatus(porStatus);
+    }
 
-        System.out.println("\n=====================================================");
-        System.out.println(" FIM DA SIMULAÇÃO");
-        System.out.println("=====================================================");
+    private static Cliente selecionarCliente(Scanner scanner, SalaoConsoleView view, List<Cliente> clientes) {
+        System.out.println("Clientes disponíveis:");
+        for (Cliente cliente : clientes) {
+            System.out.println(cliente.getId() + " - " + cliente.getNome());
+        }
+
+        while (true) {
+            int id = lerInteiro(scanner, "Digite o ID do cliente: ");
+            for (Cliente cliente : clientes) {
+                if (cliente.getId() == id) {
+                    return cliente;
+                }
+            }
+            view.exibirErro("Cliente inválido", "ID não encontrado. Tente novamente.");
+        }
+    }
+
+    private static Profissional selecionarProfissional(Scanner scanner, SalaoConsoleView view, List<Profissional> profissionais) {
+        System.out.println("Profissionais disponíveis:");
+        for (Profissional profissional : profissionais) {
+            System.out.println(profissional.getId() + " - " + profissional.getNome());
+        }
+
+        while (true) {
+            int id = lerInteiro(scanner, "Digite o ID do profissional: ");
+            for (Profissional profissional : profissionais) {
+                if (profissional.getId() == id) {
+                    return profissional;
+                }
+            }
+            view.exibirErro("Profissional inválido", "ID não encontrado. Tente novamente.");
+        }
+    }
+
+    private static Servico selecionarServico(Scanner scanner, SalaoConsoleView view, List<Servico> servicos) {
+        System.out.println("Serviços disponíveis:");
+        for (Servico servico : servicos) {
+            System.out.println(servico.getId() + " - " + servico.getNome());
+        }
+
+        while (true) {
+            int id = lerInteiro(scanner, "Digite o ID do serviço: ");
+            for (Servico servico : servicos) {
+                if (servico.getId() == id) {
+                    return servico;
+                }
+            }
+            view.exibirErro("Serviço inválido", "ID não encontrado. Tente novamente.");
+        }
+    }
+
+    private static Produto selecionarProduto(Scanner scanner, SalaoConsoleView view, List<Produto> produtos) {
+        System.out.println("Produtos disponíveis:");
+        for (Produto produto : produtos) {
+            System.out.println(produto.getId() + " - " + produto.getNome());
+        }
+
+        while (true) {
+            int id = lerInteiro(scanner, "Digite o ID do produto: ");
+            for (Produto produto : produtos) {
+                if (produto.getId() == id) {
+                    return produto;
+                }
+            }
+            view.exibirErro("Produto inválido", "ID não encontrado. Tente novamente.");
+        }
+    }
+
+    private static Agendamento selecionarAgendamento(Scanner scanner, SalaoConsoleView view, List<Agendamento> agendamentos) {
+        System.out.println("Agendamentos disponíveis:");
+        for (Agendamento agendamento : agendamentos) {
+            System.out.println(agendamento.getId() + " - " + agendamento.getCliente().getNome() + " / " + agendamento.getServico().getNome());
+        }
+
+        while (true) {
+            int id = lerInteiro(scanner, "Digite o ID do agendamento: ");
+            for (Agendamento agendamento : agendamentos) {
+                if (agendamento.getId() == id) {
+                    return agendamento;
+                }
+            }
+            view.exibirErro("Agendamento inválido", "ID não encontrado. Tente novamente.");
+        }
+    }
+
+    private static FormaPagamentoStrategy selecionarFormaPagamento(Scanner scanner) {
+        System.out.println("Formas de pagamento:");
+        System.out.println("1 - Dinheiro");
+        System.out.println("2 - Pix");
+        System.out.println("3 - Cartão de débito");
+        System.out.println("4 - Cartão de crédito");
+
+        while (true) {
+            int opcao = lerInteiro(scanner, "Escolha a forma de pagamento: ");
+            switch (opcao) {
+                case 1:
+                    return new PagamentoDinheiroStrategy();
+                case 2:
+                    return new PagamentoPixStrategy();
+                case 3:
+                    return new PagamentoCartaoDebitoStrategy();
+                case 4:
+                    int parcelas = lerInteiro(scanner, "Número de parcelas: ");
+                    return new PagamentoCartaoCreditoStrategy(parcelas);
+                default:
+                    System.out.println("Opção inválida. Tente novamente.");
+            }
+        }
+    }
+
+    private static LocalDateTime lerDataHora(Scanner scanner) {
+        while (true) {
+            String valor = lerTexto(scanner, "Data e hora do atendimento (dd/MM/yyyy HH:mm): ");
+            try {
+                return LocalDateTime.parse(valor, FORMATTER);
+            } catch (DateTimeParseException e) {
+                System.out.println("Formato inválido. Use o padrão dd/MM/yyyy HH:mm.");
+            }
+        }
+    }
+
+    private static String lerTexto(Scanner scanner, String mensagem) {
+        System.out.print(mensagem);
+        return scanner.nextLine();
+    }
+
+    private static int lerInteiro(Scanner scanner, String mensagem) {
+        while (true) {
+            System.out.print(mensagem);
+            String valor = scanner.nextLine();
+            try {
+                return Integer.parseInt(valor);
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Digite um número inteiro.");
+            }
+        }
+    }
+
+    private static double lerDouble(Scanner scanner, String mensagem) {
+        while (true) {
+            System.out.print(mensagem);
+            String valor = scanner.nextLine();
+            try {
+                return Double.parseDouble(valor.replace(',', '.'));
+            } catch (NumberFormatException e) {
+                System.out.println("Valor inválido. Digite um número decimal.");
+            }
+        }
+    }
+
+    private static void pausar(Scanner scanner) {
+        System.out.print("Pressione Enter para continuar...");
+        scanner.nextLine();
     }
 }

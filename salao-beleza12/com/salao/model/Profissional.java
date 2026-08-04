@@ -2,11 +2,7 @@ package com.salao.model;
 
 import com.salao.nullobject.IProfissional;
 
-/**
- * Representa um profissional (cabeleireiro, manicure, esteticista etc.)
- * que presta serviços no salão. Implementa IProfissional para poder ser
- * tratado de forma polimórfica junto com ProfissionalNulo (Null Object).
- */
+
 public class Profissional implements IProfissional {
 
     private static int contadorId = 1;

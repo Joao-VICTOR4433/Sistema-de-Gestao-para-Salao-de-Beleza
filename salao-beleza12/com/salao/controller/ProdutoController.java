@@ -4,6 +4,8 @@ import com.salao.exception.EstoqueInsuficienteException;
 import com.salao.facade.SalaoFacade;
 import com.salao.model.Produto;
 
+import java.util.List;
+
 public class ProdutoController {
     private final SalaoFacade facade = SalaoFacade.getInstance();
 
@@ -13,5 +15,9 @@ public class ProdutoController {
 
     public void vender(Produto produto, int quantidade) throws EstoqueInsuficienteException {
         facade.venderProduto(produto, quantidade);
+    }
+
+    public List<Produto> listarTodos() {
+        return facade.getProdutos();
     }
 }

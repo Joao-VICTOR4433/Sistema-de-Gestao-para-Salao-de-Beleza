@@ -14,11 +14,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Regras de negócio de agendamento: checagem de conflito de horário
- * (mesmo profissional, intervalo sobreposto) e disparo de notificações
- * (padrão Observer) sempre que o status de um agendamento muda.
- */
+
 public class AgendamentoService {
 
     private final AgendamentoRepository agendamentoRepository;

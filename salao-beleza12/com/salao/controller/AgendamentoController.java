@@ -41,4 +41,8 @@ public class AgendamentoController {
     public Map<StatusAgendamento, Long> agendamentosPorStatus() {
         return facade.agendamentosPorStatus();
     }
+
+    public List<Agendamento> listarTodos() {
+        return facade.getAgendamentos();
+    }
 }

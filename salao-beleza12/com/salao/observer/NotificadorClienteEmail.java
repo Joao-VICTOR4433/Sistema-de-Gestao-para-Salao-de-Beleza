@@ -2,10 +2,7 @@ package com.salao.observer;
 
 import com.salao.model.Agendamento;
 
-/**
- * Observador concreto: simula o envio de um e-mail de confirmação/atualização
- * ao cliente sempre que o status do agendamento muda.
- */
+
 public class NotificadorClienteEmail implements Observador {
     @Override
     public void notificar(Agendamento agendamento) {
