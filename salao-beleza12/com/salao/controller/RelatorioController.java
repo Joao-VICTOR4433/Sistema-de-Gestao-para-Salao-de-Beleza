@@ -8,4 +8,8 @@ public class RelatorioController {
     public double faturamentoTotal() {
         return facade.faturamentoTotal();
     }
+
+    public Double ultimoValorPersistido() {
+        return facade.ultimoValorRelatorioFinanceiroPersistido();
+    }
 }

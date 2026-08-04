@@ -65,7 +65,15 @@ public class Main {
             System.out.println("0 - Sair");
             System.out.print("Escolha uma opção: ");
 
-            String entrada = scanner.nextLine();
+            String entrada;
+            try {
+                entrada = scanner.nextLine();
+            } catch (java.util.NoSuchElementException e) {
+                executando = false;
+                view.exibir("Sistema encerrado.");
+                break;
+            }
+
             int opcao;
 
             try {
@@ -431,6 +439,8 @@ public class Main {
 
     private static void pausar(Scanner scanner) {
         System.out.print("Pressione Enter para continuar...");
-        scanner.nextLine();
+        if (scanner.hasNextLine()) {
+            scanner.nextLine();
+        }
     }
 }

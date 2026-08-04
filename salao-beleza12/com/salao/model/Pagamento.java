@@ -25,6 +25,19 @@ public class Pagamento {
         this.dataPagamento = LocalDateTime.now();
     }
 
+    public Pagamento(int id, Agendamento agendamento, double valorOriginal, double valorFinal,
+                     FormaPagamentoStrategy formaPagamento, LocalDateTime dataPagamento) {
+        this.id = id;
+        if (id >= contadorId) {
+            contadorId = id + 1;
+        }
+        this.agendamento = agendamento;
+        this.valorOriginal = valorOriginal;
+        this.formaPagamento = formaPagamento;
+        this.valorFinal = valorFinal;
+        this.dataPagamento = dataPagamento;
+    }
+
     public int getId() { return id; }
     public Agendamento getAgendamento() { return agendamento; }
     public double getValorOriginal() { return valorOriginal; }

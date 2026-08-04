@@ -1,0 +1,2 @@
+id,clienteId,clienteNome,profissionalId,profissionalNome,servicoNome,servicoPreco,servicoDuracao,dataHora,status
+1,1,"Maria",1,"Ana","Corte",120.0,60,"2026-08-10T14:30",AGENDADO

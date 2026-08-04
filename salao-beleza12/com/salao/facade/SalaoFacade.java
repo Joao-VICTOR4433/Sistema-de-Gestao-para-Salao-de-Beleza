@@ -30,7 +30,7 @@ public class SalaoFacade {
     private final RelatorioService relatorioService;
 
     private SalaoFacade() {
-        TipoPersistencia persistencia = TipoPersistencia.MEMORIA;
+        TipoPersistencia persistencia = TipoPersistencia.CSV;
 
         this.clienteService = new ClienteService(RepositorioFactory.criarClienteRepository(persistencia));
         this.profissionalService = new ProfissionalService(RepositorioFactory.criarProfissionalRepository(persistencia));
@@ -38,7 +38,7 @@ public class SalaoFacade {
         this.produtoService = new ProdutoService(RepositorioFactory.criarProdutoRepository(persistencia));
         this.agendamentoService = new AgendamentoService(RepositorioFactory.criarAgendamentoRepository(persistencia));
         this.pagamentoService = new PagamentoService(RepositorioFactory.criarPagamentoRepository(persistencia));
-        this.relatorioService = new RelatorioService(pagamentoService);
+        this.relatorioService = new RelatorioService(pagamentoService, produtoService);
 
         agendamentoService.registrarObservador(NotificadorFactory.criarNotificador(TipoNotificacao.EMAIL));
     }
@@ -107,6 +107,10 @@ public class SalaoFacade {
 
     public double faturamentoTotal() {
         return relatorioService.faturamentoTotal();
+    }
+
+    public Double ultimoValorRelatorioFinanceiroPersistido() {
+        return relatorioService.ultimoValorPersistido();
     }
 
     public Map<StatusAgendamento, Long> agendamentosPorStatus() {
