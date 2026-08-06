@@ -42,6 +42,7 @@ E-mail: joao.nogueira@dcx.ufpb.br
 VICTOR GABRIEL LOURENCO LINS
 E-mail: victor.lourenco@dcx.ufpb.br
 
+link do uml: https://app.diagrams.net/#G1E4-KHoGTkfabQH1j-QWjhzxxHnlVup6G#%7B%22pageId%22%3A%221MIeS45S0GI-11kHplGx%22%7D
 
  
 
